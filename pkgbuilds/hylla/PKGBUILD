@@ -1,0 +1,58 @@
+# Maintainer: Tom-Erik Larsen <tomeriklarsen1@gmail.com>
+
+pkgname=hylla
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="Fast native Qt 6 file manager for Omarchy and Arch: Finder columns, tabs, split panes, cloud/Tailnet mounts, universal archives, instant local search & OCR, and trash-safe clean up"
+arch=('x86_64' 'aarch64')
+url='https://github.com/trollieske/hylla'
+license=('MIT')
+options=('!debug')
+depends=(
+  'glib2'
+  'hicolor-icon-theme'
+  'libarchive'
+  'poppler'
+  'qt6-base'
+  'qt6-declarative'
+  'qt6-multimedia'
+  'qt6-svg'
+  'qt6-wayland'
+  'tesseract'
+  'unzip'
+  'xdg-terminal-exec'
+  'zip'
+)
+optdepends=(
+  'ffmpeg: duration and dimensions in the inspector'
+  'ffmpegthumbnailer: video thumbnails'
+  'gvfs: SMB, SFTP, WebDAV and FTP network shares'
+  'p7zip: browsing and unpacking 7z, rar and split archives'
+  'rclone: 1-click browser sign-in and cloud drive mounts'
+  'tailscale: browse Tailnet peers over SFTP'
+)
+makedepends=('cmake' 'gcc' 'make')
+checkdepends=(
+  'libarchive'
+  'qt6-svg'
+  'unzip'
+  'zip'
+)
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('ef721654c40327b7980cf05696459af4739534bda3907e1837964b7bbaa690ba')
+
+build() {
+  cd "$srcdir/$pkgname-$pkgver"
+  ./bin/build
+}
+
+check() {
+  cd "$srcdir/$pkgname-$pkgver"
+  bin/test
+}
+
+package() {
+  cd "$srcdir/$pkgname-$pkgver"
+  DESTDIR="$pkgdir" cmake --install build --prefix /usr
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+}
